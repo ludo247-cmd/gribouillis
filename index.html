@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Gribouillis EPS v501</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gribouillis"><meta name="application-name" content="Gribouillis EPS"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Gribouillis EPS v502</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gribouillis"><meta name="application-name" content="Gribouillis EPS"></head><body>
 <!DOCTYPE html>
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>Gribouillis EPS v501</title>
+<title>Gribouillis EPS v502</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -29619,8 +29619,13 @@ function s417DelGet(){try{const o=JSON.parse(localStorage.getItem(SYNC_DEL_KEY)|
 function s417DelAdd(k,ids){if(!ids||!ids.length)return;const o=s417DelGet();const L=o[k]=Array.isArray(o[k])?o[k]:[];ids.forEach(i=>{if(i&&L.indexOf(i)<0)L.push(i);});if(L.length>3000)o[k]=L.slice(-3000);try{localStorage.setItem(SYNC_DEL_KEY,JSON.stringify(o));}catch(e){}}
 const S417_MERGE={
   'grib_archives_v3':{id:s417ArcId,sig:s417ArcSig,keep:20},
-  'grib_moments_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0}
+  'grib_moments_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0},
+  // v502 : fusion élément par élément (plus de remplacement en bloc par le dernier appareil connecté)
+  'grib_seances_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1},
+  'grib_sequences_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1},
+  'grib_lib_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1}
 };
+let S502_WIN='R';
 function s417DateKey(a){const m=String(a&&a.date||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?(+m[3])*10000+(+m[2])*100+(+m[1]):0;}
 // fusion de deux listes (cloud R, appareil L) ; renvoie {list, addedFromLocal}
 function s417Merge(k,R,L,del){const spec=S417_MERGE[k];const D=new Set((del&&del[k])||[]);
@@ -29629,7 +29634,7 @@ function s417Merge(k,R,L,del){const spec=S417_MERGE[k];const D=new Set((del&&del
     let j=byId.has(id)?byId.get(id):-1;
     if(j<0&&spec.sig){const sg=spec.sig(x);if(bySig.has(sg)){const jj=bySig.get(sg);const o=out[jj];if(!o.timeline||!x.timeline)j=jj;}}
     if(j<0){out.push(x);byId.set(id,out.length-1);if(spec.sig)bySig.set(spec.sig(x),out.length-1);if(fromLocal)addedL++;return;}
-    const o=out[j];const rich=s417Rich(x)>s417Rich(o)?x:o,poor=rich===x?o:x;out[j]=Object.assign({},poor,rich);byId.set(id,j);};
+    const o=out[j];if(spec.lww){out[j]=(S502_WIN==='L')?(fromLocal?x:o):(fromLocal?o:x);byId.set(id,j);return;}const rich=s417Rich(x)>s417Rich(o)?x:o,poor=rich===x?o:x;out[j]=Object.assign({},poor,rich);byId.set(id,j);};
   (Array.isArray(R)?R:[]).forEach(x=>add(x,false));(Array.isArray(L)?L:[]).forEach(x=>add(x,true));
   if(k==='grib_archives_v3'){const idx=new Map(out.map((x,i)=>[x,i]));out.sort((a,b)=>(s417DateKey(a)-s417DateKey(b))||(idx.get(a)-idx.get(b)));}
   if(k==='grib_moments_v1')out.sort((a,b)=>(+b.t||0)-(+a.t||0));
@@ -29653,8 +29658,8 @@ syncPull=async function(idx){const m=syncMeta();if(!m)return 0;idx=idx||await sy
     if(k===SYNC_DEL_KEY){let R={};try{R=JSON.parse(v)||{};}catch(e){}const Lo=s417DelGet();Object.keys(R).forEach(kk=>{(R[kk]||[]).forEach(i=>{(Lo[kk]=Lo[kk]||[]);if(Lo[kk].indexOf(i)<0)Lo[kk].push(i);});});
       SYNC.applying=true;try{_lsSet.call(localStorage,k,JSON.stringify(Lo));}catch(e){}SYNC.applying=false;Object.assign(del,Lo);
       const extra=Object.keys(Lo).some(kk=>(Lo[kk]||[]).some(i=>!(R[kk]||[]).includes(i)));m.mt[k]=rt;if(extra){m.mt[k]=Date.now();m.dirty[k]=1;}else delete m.dirty[k];n++;continue;}
-    if(S417_MERGE[k]){const R=s417Parse(v),L=s417Parse(cur);if(R){const r=s417Merge(k,R,L||[],del);const before=cur;s417WriteLocal(k,r.list);if(_lsGet.call(localStorage,k)!==before)n++;
-        if(r.addedL>0){m.mt[k]=Date.now();m.dirty[k]=1;}else{m.mt[k]=rt;delete m.dirty[k];}continue;}}
+    if(S417_MERGE[k]){const R=s417Parse(v),L=s417Parse(cur);if(R){if(S417_MERGE[k].lww&&m.dirty[k]&&cur&&cur!==v)s417Backup(k,cur);S502_WIN=m.dirty[k]?'L':'R';const r=s417Merge(k,R,L||[],del);S502_WIN='R';const before=cur;s417WriteLocal(k,r.list);if(_lsGet.call(localStorage,k)!==before)n++;
+        if(r.addedL>0||(S417_MERGE[k].lww&&m.dirty[k]&&JSON.stringify(r.list)!==v)){m.mt[k]=Date.now();m.dirty[k]=1;}else{m.mt[k]=rt;delete m.dirty[k];}continue;}}
     if(cur!==v){if(m.dirty[k])s417Backup(k,cur);SYNC.applying=true;try{_lsSet.call(localStorage,k,v);n++;}catch(e){console.warn('sync apply',k,e);}SYNC.applying=false;}
     m.mt[k]=rt;delete m.dirty[k];}
   syncMetaSave(m);return n;};
@@ -29664,7 +29669,7 @@ syncPush=async function(){const m=syncMeta();if(!m)return 0;const c=ghCfg();cons
   const idx=(await syncIndex())||{v:1,mt:{}};let n=0;const del=s417DelGet();
   for(const k of keys){const rt=+idx.mt[k]||0;let lt=+m.mt[k]||0;let v=_lsGet.call(localStorage,k);if(v==null)continue;
     if(S417_MERGE[k]){let R=null;try{R=s417Parse(await syncRaw(syncPath(k)));}catch(e){throw e;}
-      const r=s417Merge(k,R||[],s417Parse(v)||[],del);v=JSON.stringify(r.list);s417WriteLocal(k,r.list);m.mt[k]=lt=Math.max(lt,rt)+1;}
+      S502_WIN='L';const r=s417Merge(k,R||[],s417Parse(v)||[],del);S502_WIN='R';v=JSON.stringify(r.list);s417WriteLocal(k,r.list);m.mt[k]=lt=Math.max(lt,rt)+1;}
     else if(k===SYNC_DEL_KEY){try{const R=JSON.parse((await syncRaw(syncPath(k)))||'{}')||{};const Lo=s417DelGet();Object.keys(R).forEach(kk=>{(R[kk]||[]).forEach(i=>{(Lo[kk]=Lo[kk]||[]);if(Lo[kk].indexOf(i)<0)Lo[kk].push(i);});});v=JSON.stringify(Lo);SYNC.applying=true;try{_lsSet.call(localStorage,k,v);}catch(e){}SYNC.applying=false;m.mt[k]=lt=Math.max(lt,rt)+1;}catch(e){throw e;}}
     else if(rt>lt)continue; // une version plus récente existe ailleurs : elle sera récupérée
     await ghPut(c.brepo,syncPath(k),new TextEncoder().encode(v),'sync '+k);idx.mt[k]=lt;delete m.dirty[k];n++;}
@@ -29675,7 +29680,7 @@ syncPush=async function(){const m=syncMeta();if(!m)return 0;const c=ghCfg();cons
 // ── « Tout reprendre du cloud » ne jette plus les matchs de cet appareil
 syncPanelRun=(function(f){return async function(a){if(a===2){if(!confirm('Reprendre les données du cloud sur cet appareil ?\n\nLes matchs et moments vidéo de cet appareil sont GARDÉS et ajoutés à ceux du cloud. Les autres réglages non envoyés sont remplacés (une copie de secours est gardée).'))return;
     const keep={};Object.keys(S417_MERGE).forEach(k=>{keep[k]=_lsGet.call(localStorage,k);});syncMetaSave({mt:{},dirty:{}});
-    try{const idx=await syncIndex();await syncPull(idx);const m=syncMeta();let extra=false;Object.keys(keep).forEach(k=>{const L=s417Parse(keep[k]);if(!L||!L.length)return;const R=s417Parse(_lsGet.call(localStorage,k))||[];const r=s417Merge(k,R,L,s417DelGet());if(r.addedL){s417WriteLocal(k,r.list);m.mt[k]=Date.now();m.dirty[k]=1;extra=true;}});syncMetaSave(m);if(extra)await syncNow(false);location.reload();return;}
+    try{const idx=await syncIndex();await syncPull(idx);const m=syncMeta();let extra=false;Object.keys(keep).forEach(k=>{const L=s417Parse(keep[k]);if(!L||!L.length)return;const R=s417Parse(_lsGet.call(localStorage,k))||[];const r=s417Merge(k,R,L,s417DelGet());if(r.addedL){s417WriteLocal(k,r.list);m.mt[k]=Date.now();m.dirty[k]=1;extra=true;}});syncMetaSave(m);if(extra)await syncNow(false);try{alert('✅ Données du cloud reprises (dernier envoi : '+(idx&&idx.at?new Date(+idx.at).toLocaleString('fr-FR'):'?')+'). L\'app va se recharger.');}catch(e){}location.reload();return;}
     catch(e){syncBadge('⚠️ synchro',e.message);return;}}
   return f.apply(this,arguments);};})(syncPanelRun);
 // premier démarrage d'un appareil déjà rempli : « données du cloud » garde aussi ses matchs
