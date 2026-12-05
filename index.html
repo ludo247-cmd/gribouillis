@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Gribouillis EPS v502</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gribouillis"><meta name="application-name" content="Gribouillis EPS"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Gribouillis EPS v503</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gribouillis"><meta name="application-name" content="Gribouillis EPS"></head><body>
 <!DOCTYPE html>
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>Gribouillis EPS v502</title>
+<title>Gribouillis EPS v503</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -34086,6 +34086,112 @@ window.ghQr=function(){ghSaveForm();const c=ghCfg();if(!c.token){alert('Renseign
     o.innerHTML='<div style="background:#fff;color:#111;border-radius:14px;padding:16px;max-width:380px;text-align:center;"><b>Scanne ce QR avec l\'iPad</b><div style="margin:10px auto;width:min(300px,80vw);">'+q.createSvgTag({cellSize:4,margin:2,scalable:true})+'</div><div style="font-size:.8rem;">Ouvre l\'appareil photo de l\'iPad, vise le QR, touche le lien : le jeton est enregistré. À faire sur chaque iPad. Ne montre ce QR à personne.</div><button type="button" style="margin-top:10px;padding:10px 18px;border:0;border-radius:10px;background:#334155;color:#fff;font-weight:800;" onclick="this.closest(\'div[style*=fixed]\').remove()">Fermer</button></div>';
     o.addEventListener('click',e=>{if(e.target===o)o.remove();});document.body.appendChild(o);});};
 })();
+
+// ══════════════════════════════════════════════════════════════════════
+// v503 — ☁️ Google Drive : « Dossier élève » (vidéos des moments rangées par élève)
+// Connexion Google Identity Services (scope drive.file), jeton gardé en mémoire
+// seulement. Fichiers privés : Drive/Gribouillis/Élèves/<Prénom N.>/. File
+// d'attente locale : l'envoi reprend dès que le réseau et la connexion reviennent.
+// ══════════════════════════════════════════════════════════════════════
+const GD={tok:null,exp:0,cid:'',busy:false,sel:{c:'',e:''}};
+try{GD.cid=(JSON.parse(localStorage.getItem('grib_gd_cfg')||'{}')||{}).cid||'';}catch(e){}
+function gdQ(){try{const a=JSON.parse(localStorage.getItem('grib_gd_q')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function gdQSave(a){try{localStorage.setItem('grib_gd_q',JSON.stringify(a));}catch(e){}}
+function gdFold(){try{return JSON.parse(localStorage.getItem('grib_gd_f')||'{}')||{};}catch(e){return {};}}
+function gdLoadGis(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>res();s.onerror=()=>rej(new Error('Google injoignable (pas de réseau ?)'));document.head.appendChild(s);});}
+async function gdAuth(interactive){
+  if(GD.tok&&Date.now()<GD.exp-60000)return GD.tok;
+  if(!GD.cid)throw new Error('ID client Google non renseigné');
+  await gdLoadGis();
+  return new Promise((res,rej)=>{try{const tc=google.accounts.oauth2.initTokenClient({client_id:GD.cid,scope:'https://www.googleapis.com/auth/drive.file',
+      callback:r=>{if(r.error||!r.access_token)return rej(new Error(r.error_description||r.error||'connexion refusée'));GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('grib_gd_ok','1');}catch(e){}res(GD.tok);},
+      error_callback:e=>rej(new Error(e&&e.type==='popup_failed_to_open'?'fenêtre Google bloquée':'connexion annulée'))});
+    tc.requestAccessToken({prompt:interactive?(localStorage.getItem('grib_gd_ok')?'':'consent'):'none'});}catch(e){rej(e);}});}
+async function gdApi(url,opt){const t=await gdAuth(false);opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+  const r=await fetch(url,opt);if(r.status===401){GD.tok=null;throw new Error('401 session Google expirée');}if(!r.ok)throw new Error('Drive '+r.status);return r;}
+async function gdFolder(path){ // crée ou retrouve Gribouillis/Élèves/…
+  const F=gdFold();let parent='root',key='';
+  for(const name of path){key+='/'+name;if(F[key]){parent=F[key];continue;}
+    const q="name='"+name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"' and mimeType='application/vnd.google-apps.folder' and '"+parent+"' in parents and trashed=false";
+    let id=null;const j=await (await gdApi('https://www.googleapis.com/drive/v3/files?fields=files(id)&q='+encodeURIComponent(q))).json();
+    if(j.files&&j.files[0])id=j.files[0].id;
+    else{const c=await (await gdApi('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})})).json();id=c.id;}
+    F[key]=id;parent=id;try{localStorage.setItem('grib_gd_f',JSON.stringify(F));}catch(e){}}
+  return parent;}
+async function gdUpload(blob,name,folderId){const bd='gribd'+Date.now();const meta=JSON.stringify({name:name,parents:[folderId]});
+  const body=new Blob(['--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+bd+'\r\nContent-Type: '+(blob.type||'video/mp4')+'\r\n\r\n',blob,'\r\n--'+bd+'--']);
+  const r=await gdApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:body});return await r.json();}
+async function gdDownload(id){const r=await gdApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media');return await r.blob();}
+
+// ── élèves : relus depuis les CSV des classes déjà dans l'app
+function gdEleves(classeId){const c=clsData().list.find(x=>x.id===classeId);if(!c||!c.csv)return [];
+  const L=c.csv.split('\n').filter(l=>l.trim());if(L.length<2)return [];const sep=L[0].indexOf(';')>=0?';':',';
+  const H=L[0].split(sep).map(h=>stripAccents(h).toLowerCase().trim());
+  const iP=H.findIndex(h=>h.includes('prenom')),iN=H.findIndex(h=>h==='nom'||h.startsWith('nom')&&!h.includes('prenom')),iE=H.findIndex(h=>h.includes('eleve')||h==='nom prenom');
+  return L.slice(1).map(l=>{const k=splitCsvCols(l,sep).map(x=>(x||'').trim());let p=iP>=0?k[iP]:'',n=iN>=0?k[iN]:'';if(!p&&!n&&iE>=0){const w=(k[iE]||'').split(/\s+/);p=w[0]||'';n=w.slice(1).join(' ');}
+    if(!p&&!n)return null;return {n:(p+' '+n).trim(),f:(p||n)+(p&&n?' '+n.charAt(0).toUpperCase()+'.':'')};}).filter(Boolean).sort((a,b)=>a.n.localeCompare(b.n,'fr'));}
+function gdName(m,i){const d=new Date(m.t);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'h'+p(d.getMinutes())+'_'+(m.lab||'moment').replace(/[^\wÀ-ÿ -]+/g,'').trim().slice(0,40).replace(/\s+/g,'-')+(m.ok==='work'?'_a-travailler':m.ok==='ok'?'_bon-exemple':'')+'_'+(i+1)+'.'+(m.segs[i].ext||'mp4');}
+function gdEnqueue(id){const m=momList().find(x=>x.id===id);if(!m||!m.eleve||!GD.cid)return;const q=gdQ();m.segs.forEach((s,i)=>{if((m.gd||[])[i])return;if(!q.some(x=>x.id===id&&x.i===i))q.push({id:id,i:i});});gdQSave(q);gdFlush(false);}
+async function gdFlush(interactive){if(GD.busy||!GD.cid)return;const q=gdQ();if(!q.length){gdBadge();return;}if(!navigator.onLine){gdBadge();return;}GD.busy=true;
+  try{await gdAuth(!!interactive);const rest=[];
+    for(let qi=0;qi<q.length;qi++){const it=q[qi];const m=momList().find(x=>x.id===it.id);if(!m||!m.eleve)continue;
+      try{const b=await mdbGet(m.segs[it.i].k);if(!b)continue;const fid=await gdFolder(['Gribouillis','Élèves',m.eleve.f]);const f=await gdUpload(b,gdName(m,it.i),fid);
+        momUpd(m.id,x=>{x.gd=x.gd||[];x.gd[it.i]=f.id;x.gdf=fid;});}
+      catch(e){rest.push(it);console.warn('gd up',e);if(/401/.test(e.message)){q.slice(qi+1).forEach(z=>rest.push(z));break;}}}
+    const done=q.length-rest.length;gdQSave(rest);
+    if(done>0)momToast('☁️ '+done+' vidéo(s) rangée(s) dans Drive');}
+  catch(e){console.warn('gd',e);if(interactive)alert('Drive : '+e.message);}
+  finally{GD.busy=false;gdBadge();try{if(E('gd-dos'))gdDossier();}catch(e){}}}
+function gdBadge(){try{const n=gdQ().length;let b=E('gd-badge');if(!n||!GD.cid){if(b)b.remove();return;}
+  if(!b){b=document.createElement('button');b.id='gd-badge';b.type='button';b.style.cssText='position:fixed;left:8px;bottom:64px;z-index:9400;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:800;font-size:.8rem;box-shadow:0 4px 12px rgba(0,0,0,.4);';b.onclick=()=>gdFlush(true);document.body.appendChild(b);}
+  b.textContent='☁️ '+n+' vidéo(s) à envoyer — toucher';}catch(e){}}
+window.addEventListener('online',()=>{try{gdFlush(false);}catch(e){}});
+setTimeout(()=>{try{gdBadge();gdFlush(false);}catch(e){}},6000);
+
+// lecture : si la vidéo n'est plus sur l'appareil, on la relit depuis Drive
+const _gdMomBlob=momBlob;
+momBlob=async function(m,i){let b=await mdbGet(m.segs[i].k);if(b)return b;
+  if(m.gd&&m.gd[i]){try{try{await gdAuth(false);}catch(e){await gdAuth(true);}b=await gdDownload(m.gd[i]);if(b){mdbPut(m.segs[i].k,b);return b;}}catch(e){console.warn('gd dl',e);}}
+  return _gdMomBlob(m,i);};
+
+// ── choix de l'élève dans la fiche d'un moment
+function gdPick(id){const m=momList().find(x=>x.id===id);if(!m)return;const d=clsData();let cid=GD.sel.c||(m.eleve&&m.eleve.c)||d.active||(d.list[0]&&d.list[0].id)||'';
+  let o=E('gd-pick');if(o)o.remove();o=document.createElement('div');o.id='gd-pick';o.className='mom-sheet';
+  const E2=gdEleves(cid);const q=lx2Q;
+  o.innerHTML='<'+'div class="mom-box"><b>👤 Quel élève ?</b><select onchange="GD.sel.c=this.value;gdPick('+esc(q(id))+')" style="padding:8px;border-radius:8px;">'+d.list.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===cid?' selected':'')+'>'+esc(c.nom)+'</option>').join('')+'</select>'
+   +'<'+'div class="mom-row" style="flex-wrap:wrap;max-height:42vh;overflow:auto;">'+(E2.length?E2.map((x,i)=>'<button type="button" onclick="gdSetEleve('+esc(q(id))+','+esc(q(cid))+','+i+')">'+esc(x.n)+'</button>').join(''):'<small class="cc-dim">Aucun élève dans cette classe (importe le CSV dans ⚙ Classes).</small>')+'</'+'div>'
+   +'<'+'div class="mom-row">'+(m.eleve?'<button type="button" onclick="momUpd('+esc(q(id))+',x=>{delete x.eleve;});E(\'gd-pick\').remove();momTagOpen('+esc(q(id))+')">Retirer l\'élève</button>':'')+'<button type="button" onclick="E(\'gd-pick\').remove()">Annuler</button></'+'div></'+'div>';
+  document.body.appendChild(o);}
+function gdSetEleve(id,cid,i){const x=gdEleves(cid)[i];if(!x)return;momUpd(id,m=>{m.eleve={c:cid,n:x.n,f:x.f};});const p=E('gd-pick');if(p)p.remove();momTagOpen(id);if(GD.cid)gdEnqueue(id);else momToast('Élève noté. Configure Drive pour ranger la vidéo.');}
+momTagOpen=(function(f){return function(id){const r=f.apply(this,arguments);try{const m=momList().find(x=>x.id===id);const n=document.querySelector('#mom-tag .mom-note');
+  if(m&&n){const q=lx2Q;n.insertAdjacentHTML('beforebegin','<'+'div class="mom-row"><span>Élève</span><button type="button" class="'+(m.eleve?'on':'')+'" onclick="gdPick('+esc(q(id))+')">'+(m.eleve?'👤 '+esc(m.eleve.n):'＋ Choisir')+'</button>'+(m.eleve?'<small class="cc-dim">'+((m.gd||[]).filter(Boolean).length===m.segs.length?'☁️ dans Drive':gdQ().some(x=>x.id===id)?'⏳ à envoyer':GD.cid?'':'Drive non configuré')+'</small>':'')+'</'+'div>');}}catch(e){}return r;};})(momTagOpen);
+
+// ── réglages Drive
+function gdSettings(){let o=E('gd-set');if(o)o.remove();o=document.createElement('div');o.id='gd-set';o.className='mom-play';
+  o.innerHTML='<'+'div class="mom-pbox" style="padding:14px;color:#e2e8f0;"><'+'div class="mom-ph"><b>☁️ Google Drive</b><button type="button" onclick="this.closest(\'.mom-play\').remove()">✕</button></'+'div>'
+   +'<label style="display:block;margin:8px 0 4px;">ID client OAuth (Google Cloud)</label><input id="gd-cid" value="'+esc(GD.cid)+'" placeholder="123456-xxxx.apps.googleusercontent.com" style="width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">'
+   +'<'+'div style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="gd-sv" style="padding:10px;border:0;border-radius:9px;background:#15803d;color:#fff;font-weight:800;">Enregistrer + se connecter</button><button type="button" id="gd-fl" style="padding:10px;border:0;border-radius:9px;background:#334155;color:#fff;font-weight:800;">Envoyer la file ('+gdQ().length+')</button></'+'div>'
+   +'<small class="cc-dim">Les vidéos vont dans Drive › Gribouillis › Élèves › Prénom N. — fichiers privés (aucun lien public). Le jeton Google reste en mémoire et n\'est jamais enregistré.</small></'+'div>';
+  document.body.appendChild(o);
+  E('gd-sv').onclick=async()=>{GD.cid=E('gd-cid').value.trim();try{localStorage.setItem('grib_gd_cfg',JSON.stringify({cid:GD.cid}));}catch(e){}GD.tok=null;try{await gdAuth(true);momToast('✅ Drive connecté');gdFlush(false);}catch(e){alert('Connexion impossible : '+e.message);}};
+  E('gd-fl').onclick=()=>gdFlush(true);}
+
+// ── 📁 Dossier élève
+function gdDossier(){let o=E('gd-dos');const first=!o;if(o)o.remove();const d=clsData();const q=lx2Q;
+  let cid=GD.sel.c||d.active||(d.list[0]&&d.list[0].id)||'';const all=momList().filter(m=>m.eleve);
+  const EL=gdEleves(cid);const cnt=n=>all.filter(m=>m.eleve.n===n&&m.eleve.c===cid).length;
+  const cur=GD.sel.e;const ms=cur?all.filter(m=>m.eleve.n===cur&&m.eleve.c===cid).sort((a,b)=>b.t-a.t):[];
+  o=document.createElement('div');o.id='gd-dos';o.className='mom-play';
+  o.innerHTML='<'+'div class="mom-pbox" style="overflow:auto;max-height:92vh;"><'+'div class="mom-ph"><b>📁 Dossier élève</b><span><button type="button" onclick="gdSettings()">⚙ Drive</button></span><button type="button" onclick="this.closest(\'.mom-play\').remove()">✕</button></'+'div>'
+   +'<select onchange="GD.sel.c=this.value;GD.sel.e=\'\';gdDossier()" style="padding:8px;border-radius:8px;margin:6px 0;">'+d.list.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===cid?' selected':'')+'>'+esc(c.nom)+'</option>').join('')+'</select>'
+   +'<'+'div class="mom-row" style="flex-wrap:wrap;">'+(EL.length?EL.map(x=>'<button type="button" class="'+(x.n===cur?'on':'')+'" onclick="GD.sel.e='+esc(q(x.n))+';gdDossier()">'+esc(x.n)+(cnt(x.n)?' · '+cnt(x.n):'')+'</button>').join(''):'<small class="cc-dim">Pas d\'élèves : importe le CSV de la classe dans ⚙ Classes.</small>')+'</'+'div>'
+   +(cur?'<h4 style="margin:10px 0 4px;">'+esc(cur)+' — '+ms.length+' vidéo(s)'+(ms[0]&&ms[0].gdf?' · <a href="https://drive.google.com/drive/folders/'+esc(ms[0].gdf)+'" target="_blank" rel="noopener" style="color:#93c5fd;">📂 dossier Drive</a>':'')+'</h4>'
+     +(ms.length?ms.map(m=>'<'+'div class="mom-li" style="flex-wrap:wrap;"><button type="button" class="pl" onclick="momPlay('+esc(q(m.id))+')">▶</button><'+'div style="flex:1;min-width:140px;"><b>'+esc(m.lab||'Moment')+'</b><small>'+new Date(m.t).toLocaleDateString('fr-FR')+' · '+m.dur+' s'+((m.gd||[]).filter(Boolean).length===m.segs.length?' · ☁️':gdQ().some(x=>x.id===m.id)?' · ⏳':'')+'</small></'+'div>'
+       +'<button type="button" class="'+(m.ok==='work'?'on':'')+'" onclick="momUpd('+esc(q(m.id))+',x=>x.ok=x.ok===\'work\'?\'\':\'work\');gdDossier()">⏳ à travailler</button><button type="button" class="'+(m.ok==='ok'?'on':'')+'" onclick="momUpd('+esc(q(m.id))+',x=>x.ok=x.ok===\'ok\'?\'\':\'ok\');gdDossier()">✅</button>'
+       +'<textarea rows="2" placeholder="Ce qu\'il doit travailler…" onchange="momUpd('+esc(q(m.id))+',x=>x.todo=this.value)" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">'+esc(m.todo||'')+'</textarea></'+'div>').join(''):'<p class="cc-dim">Aucune vidéo pour cet élève : dans ⭐ Moments, touche 🏷 puis « Élève ».</p>'):'')
+   +'</'+'div>';
+  document.body.appendChild(o);}
+momListOpen=(function(f){return function(){const r=f.apply(this,arguments);try{const h=document.querySelector('#mom-list .mom-ph');if(h&&!h.querySelector('.gd-b')){const b=document.createElement('button');b.type='button';b.className='gd-b';b.textContent='📁 Dossier élève';b.onclick=()=>gdDossier();h.insertBefore(b,h.lastElementChild);}}catch(e){}return r;};})(momListOpen);
 </script>
 </body>
 </html>
