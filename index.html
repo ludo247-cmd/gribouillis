@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Gribouillis EPS v503</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gribouillis"><meta name="application-name" content="Gribouillis EPS"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Gribouillis EPS v504</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gribouillis"><meta name="application-name" content="Gribouillis EPS"></head><body>
 <!DOCTYPE html>
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>Gribouillis EPS v503</title>
+<title>Gribouillis EPS v504</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -3200,7 +3200,7 @@ function saveTeams(){try{localStorage.setItem('grib_teams_v9',JSON.stringify(tea
 // la console des terrains, le lien Google Sheets, les objectifs individuels et les marqueurs d'initialisation.
 // Les jetons GitHub (grib_gh_v1, studioEPS_gh) restent volontairement hors sauvegarde.
 const GRIB_BACKUP_KEYS=['eps_classes','grib_archives_v3','grib_cfg_v10','grib_arrows_v1','grib_compo_v1','grib_fps_v1','grib_lib_v1','grib_referentiels_v1','grib_remed_edits_v1','grib_seance_state_v1','grib_seances_v1','grib_teams_v9',
-  'grib_terrain_v1','grib_gs_v1','grib_indiv_obj_v1','grib_classes_v1','grib_sequences_v1','grib_fps_seeded_v1','grib_ref_seeded_v1','studioEPS_lib','studioEPS_auto','studioEPS_slots'];
+  'grib_terrain_v1','grib_gs_v1','grib_indiv_obj_v1','grib_classes_v1','grib_sequences_v1','grib_fps_seeded_v1','grib_ref_seeded_v1','studioEPS_lib','studioEPS_auto','studioEPS_slots','grib_cibles_v1'];
 // ───────── v148 : GitHub (vidéos + sauvegarde cloud) ─────────
 const GH_KEY='grib_gh_v1';
 function ghCfg(){let c={};try{c=JSON.parse(localStorage.getItem(GH_KEY)||'{}')||{};}catch(e){}
@@ -29623,7 +29623,8 @@ const S417_MERGE={
   // v502 : fusion élément par élément (plus de remplacement en bloc par le dernier appareil connecté)
   'grib_seances_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1},
   'grib_sequences_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1},
-  'grib_lib_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1}
+  'grib_lib_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1},
+  'grib_cibles_v1':{id:x=>x&&x.id?String(x.id):'',sig:null,keep:0,lww:1}
 };
 let S502_WIN='R';
 function s417DateKey(a){const m=String(a&&a.date||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?(+m[3])*10000+(+m[2])*100+(+m[1]):0;}
@@ -34192,6 +34193,90 @@ function gdDossier(){let o=E('gd-dos');const first=!o;if(o)o.remove();const d=cl
    +'</'+'div>';
   document.body.appendChild(o);}
 momListOpen=(function(f){return function(){const r=f.apply(this,arguments);try{const h=document.querySelector('#mom-list .mom-ph');if(h&&!h.querySelector('.gd-b')){const b=document.createElement('button');b.type='button';b.className='gd-b';b.textContent='📁 Dossier élève';b.onclick=()=>gdDossier();h.insertBefore(b,h.lastElementChild);}}catch(e){}return r;};})(momListOpen);
+
+// ══════════════════════════════════════════════════════════════════════
+// v504 — 🎯 Cibles individuelles + « jeu à l'annonce » (autoréférencement ludifié)
+// Inspiré de G. Hanula, « Le jeu sérieux », Enseigner l'EPS n°302 (oct. 2026) :
+// cible = f(potentiel mesuré), annonce de 1 à 5 points avant chaque essai, points
+// validés si la cible annoncée est atteinte, 3 meilleurs scores /15 + 4e essai du binôme /5.
+// ══════════════════════════════════════════════════════════════════════
+const CIB_KEY='grib_cibles_v1';
+const CIB_ENG=['Répètent plus volontiers les essais','Demandent des conseils quand ils sont loin de la cible','Joie visible à l\'atteinte de la cible, partagée','Investissent les temps creux avec leurs propres jeux','Parlent entre eux de ce qu\'ils ont fait','Réclament « encore un essai » en fin de séance'];
+const CIB_LUDIC=['Incertitude : chance objective de gagner pour chacun','Des choix possibles (annonces)','Tenter, rater, retenter sans élimination','Résultat immédiat et lisible sans le prof','Des spectateurs','Un ou plusieurs compagnons de jeu associés au résultat'];
+const CIB={d:null,tab:'cibles'};
+function cibList(){try{const a=JSON.parse(localStorage.getItem(CIB_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function cibSave(a){try{localStorage.setItem(CIB_KEY,JSON.stringify(a));}catch(e){}}
+function cibUpd(fn){const a=cibList();const d=a.find(x=>x.id===CIB.d);if(d){fn(d);cibSave(a);}}
+function cibCur(){return cibList().find(x=>x.id===CIB.d)||null;}
+function cibNew(){const d=clsData();const cid=d.active||(d.list[0]&&d.list[0].id)||'';const c=d.list.find(x=>x.id===cid);
+  const nom=prompt('Nom du dispositif (ex : Triple saut — '+(c?c.nom:'classe')+')','Triple saut'+(c?' — '+c.nom:''));if(!nom)return;
+  const a=cibList();const o={id:'cib-'+Date.now().toString(36),nom:nom,classeId:cid,unite:'m',a:2,b:1,dmin:1.2,dmax:1.8,
+    paliers:[{pts:5,off:0},{pts:4,off:0.5},{pts:3,off:1},{pts:2,off:1.5},{pts:1,off:2}],best:3,sur1:15,sur2:5,
+    eleves:[],seances:[],eng:{}};
+  o.eleves=gdEleves(cid).map(x=>({n:x.n,rec:null,cible:null,hist:[],bin:''}));a.push(o);cibSave(a);CIB.d=o.id;cibOpen();}
+function cibFmt(x){return x==null||x===''||isNaN(x)?'—':(Math.round(x*100)/100).toString().replace('.',',');}
+const cibNum=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n;};
+function cibCibleAuto(d,e){return e.rec==null?null:Math.round((d.a*e.rec+d.b)*100)/100;}
+// seuil de validation d'une annonce : 5 pts = dépasser la cible ; sinon cible − décalage du palier
+function cibSeuil(d,e,ann){const p=d.paliers.find(x=>x.pts===ann);if(!p||e.cible==null)return null;return Math.round((e.cible-p.off)*100)/100;}
+function cibPts(d,e,t){const s=cibSeuil(d,e,t.ann);if(s==null||t.dist==null)return 0;const ok=t.ann===5?t.dist>e.cible:t.dist>=s;return ok?t.ann:0;}
+function cibScore(d,e,S){const ts=(S.essais[e.n]||[]);const pts=ts.map(t=>cibPts(d,e,t)).sort((a,b)=>b-a);
+  return {top:pts.slice(0,d.best).reduce((s,x)=>s+x,0),quatre:pts[d.best]||0,n:ts.length};}
+function cibNote(d,S){const out={};d.eleves.forEach(e=>{const sc=cibScore(d,e,S);let q=sc.quatre;
+    if(e.bin){const b=d.eleves.find(x=>x.n===e.bin);if(b)q=Math.max(q,cibScore(d,b,S).quatre);}
+    out[e.n]={top:sc.top,q:Math.min(q,d.sur2),note:sc.top+Math.min(q,d.sur2),n:sc.n};});return out;}
+function cibOpen(){let o=E('cib');if(o)o.remove();const L=cibList();if(!CIB.d||!L.find(x=>x.id===CIB.d))CIB.d=L[0]&&L[0].id||null;const d=cibCur();
+  o=document.createElement('div');o.id='cib';o.className='mom-play';const q=lx2Q;
+  let h='<'+'div class="mom-pbox" style="overflow:auto;max-height:94vh;padding:12px;color:#e2e8f0;"><'+'div class="mom-ph"><b>🎯 Cibles & jeu à l\'annonce</b><button type="button" onclick="cibNew()">＋ Dispositif</button><button type="button" onclick="E(\'cib\').remove()">✕</button></'+'div>';
+  if(!d){h+='<p class="cc-dim">Crée un dispositif (ex : « Triple saut — 4e B »). Les élèves de la classe sont repris des CSV de classes.</p>';}
+  else{h+='<select onchange="CIB.d=this.value;cibOpen()" style="padding:8px;border-radius:8px;width:100%;margin:6px 0;">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===d.id?' selected':'')+'>'+esc(x.nom)+'</option>').join('')+'</select>'
+    +'<'+'div class="mom-row" style="flex-wrap:wrap;">'+[['cibles','🎯 Cibles'],['jeu','🎲 Jeu'],['eng','📈 Engagement'],['reg','⚙ Règles']].map(t=>'<button type="button" class="'+(CIB.tab===t[0]?'on':'')+'" onclick="CIB.tab=\''+t[0]+'\';cibOpen()">'+t[1]+'</button>').join('')+'</'+'div>'+cibBody(d)+'';}
+  o.innerHTML=h+'</'+'div>';document.body.appendChild(o);}
+const cibIn='style="padding:7px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;"';
+function cibBody(d){const q=lx2Q;
+  if(CIB.tab==='reg')return '<'+'div style="margin-top:8px;">'
+   +'<label>Cible = record × <input '+cibIn+' type="number" step="0.1" value="'+d.a+'" style="width:70px" onchange="cibUpd(x=>x.a=cibNum(this.value)||2)"> + <input '+cibIn+' type="number" step="0.1" value="'+d.b+'" style="width:70px" onchange="cibUpd(x=>x.b=cibNum(this.value)||0)"> '+esc(d.unite)+' <small class="cc-dim">(article : longueur ×2 + 1 m)</small></label><br><br>'
+   +'<label>Réajustement conseillé : de <input '+cibIn+' type="number" step="0.1" value="'+d.dmin+'" style="width:70px" onchange="cibUpd(x=>x.dmin=cibNum(this.value)||0)"> à <input '+cibIn+' type="number" step="0.1" value="'+d.dmax+'" style="width:70px" onchange="cibUpd(x=>x.dmax=cibNum(this.value)||0)"> '+esc(d.unite)+' au-dessus du 1er résultat</label>'
+   +'<h4 style="margin:12px 0 4px;">Paliers d\'annonce (écart toléré sous la cible)</h4>'+d.paliers.map((p,i)=>'<div style="margin:3px 0;">'+p.pts+' pt'+(p.pts>1?'s':'')+' : '+(p.pts===5?'<b>dépasser</b> la cible':'cible − <input '+cibIn+' type="number" step="0.1" value="'+p.off+'" style="width:70px" onchange="cibUpd(x=>x.paliers['+i+'].off=cibNum(this.value)||0)"> '+esc(d.unite))+'</div>').join('')
+   +'<h4 style="margin:12px 0 4px;">Note</h4><label>Meilleurs essais retenus <input '+cibIn+' type="number" min="1" max="8" value="'+d.best+'" style="width:60px" onchange="cibUpd(x=>x.best=Math.max(1,cibNum(this.value)||3))"> (total des points sur '+(d.best*5)+' → ramené à /'+d.sur1+') · binôme : essai suivant sur '+d.sur2+'</label>'
+   +'<h4 style="margin:12px 0 4px;">6 ingrédients d\'une situation « jouable »</h4><ul style="margin:0;padding-left:18px;font-size:.85rem;">'+CIB_LUDIC.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+   +'<p class="cc-dim" style="font-size:.75rem;margin-top:10px;">Source : G. Hanula, « Le jeu sérieux », Enseigner l\'EPS n°302 (2026).</p>'
+   +'<button type="button" style="margin-top:8px;padding:8px;border-radius:8px;border:0;background:#7f1d1d;color:#fff;" onclick="if(confirm(\'Supprimer ce dispositif ?\')){cibSave(cibList().filter(x=>x.id!==CIB.d));CIB.d=null;cibOpen();}">Supprimer le dispositif</button></'+'div>';
+  if(CIB.tab==='eng'){const dates=Object.keys(d.eng).sort().reverse();const today=new Date().toISOString().slice(0,10);const cur=d.eng[today]||[];
+    return '<h4 style="margin:10px 0 4px;">Séance du '+today+' — qu\'observe-t-on ?</h4>'+CIB_ENG.map((t,i)=>'<label style="display:flex;gap:8px;margin:5px 0;"><input type="checkbox" '+(cur[i]?'checked':'')+' onchange="cibUpd(x=>{x.eng[\''+today+'\']=x.eng[\''+today+'\']||[];x.eng[\''+today+'\']['+i+']=this.checked;});cibOpen()"> '+esc(t)+'</label>').join('')
+     +'<h4 style="margin:12px 0 4px;">Évolution</h4>'+(dates.length?dates.map(k=>{const n=(d.eng[k]||[]).filter(Boolean).length;return '<div style="display:flex;gap:8px;align-items:center;margin:3px 0;"><span style="width:90px;">'+k+'</span><span style="flex:1;background:#1e293b;border-radius:6px;height:12px;"><span style="display:block;height:12px;border-radius:6px;background:'+(n>=5?'#16a34a':n>=3?'#ca8a04':'#dc2626')+';width:'+Math.round(n/6*100)+'%;"></span></span><b>'+n+'/6</b></div>';}).join(''):'<small class="cc-dim">Aucune séance notée.</small>');}
+  if(CIB.tab==='jeu'){const today=new Date().toISOString().slice(0,10);let S=d.seances.find(x=>x.date===CIB.sd)||d.seances.find(x=>x.date===today);
+    const sds=d.seances.map(x=>x.date);
+    let h='<div class="mom-row" style="margin-top:8px;flex-wrap:wrap;"><button type="button" onclick="cibNewSeance()">＋ Séance du jeu ('+today+')</button>'+sds.map(x=>'<button type="button" class="'+(S&&S.date===x?'on':'')+'" onclick="CIB.sd=\''+x+'\';cibOpen()">'+x+'</button>').join('')+'</div>';
+    if(!S)return h+'<p class="cc-dim">Crée la séance du jour pour saisir les essais.</p>';
+    const N=cibNote(d,S);const E2=d.eleves.filter(e=>e.cible!=null).sort((a,b)=>a.cible-b.cible);
+    if(!E2.length)return h+'<p class="cc-dim">Aucune cible : renseigne d\'abord les records dans « Cibles ».</p>';
+    h+='<small class="cc-dim">Élèves triés par distance de cible (groupes / couloirs). Annonce 1 à 5 → bandelette à la distance du palier.</small>';
+    E2.forEach(e=>{const ts=S.essais[e.n]||[];const r=N[e.n];h+='<'+'div class="mom-li" style="flex-wrap:wrap;display:block;"><b>'+esc(e.n)+'</b> <small>cible '+cibFmt(e.cible)+' '+esc(d.unite)+(e.bin?' · binôme '+esc(e.bin):'')+'</small>'
+      +'<'+'div style="margin:4px 0;">'+ts.map((t,i)=>{const p=cibPts(d,e,t);return '<span style="display:inline-block;margin:2px;padding:3px 7px;border-radius:7px;background:'+(p?'#14532d':'#7f1d1d')+';" onclick="cibDelEssai('+q(e.n)+','+i+')">'+t.ann+'→'+cibFmt(t.dist)+' = <b>'+p+'</b></span>';}).join('')+'</'+'div>'
+      +'<'+'div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">annonce '+[1,2,3,4,5].map(n=>'<button type="button" id="ca-'+esc(e.n)+'-'+n+'" onclick="CIB.a=CIB.a||{};CIB.a['+q(e.n)+']='+n+';cibAnnMark('+q(e.n)+')" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;">'+n+'</button>').join('')
+      +' <input '+cibIn+' id="cd-'+esc(e.n)+'" type="number" step="0.01" placeholder="dist." style="width:80px"> <button type="button" onclick="cibAddEssai('+q(e.n)+')" style="padding:6px 10px;border-radius:7px;border:0;background:#15803d;color:#fff;font-weight:800;">✓</button></'+'div>'
+      +'<'+'div style="margin-top:4px;">Score <b>'+r.top+'</b>/'+(d.best*5)+' · binôme <b>'+r.q+'</b>/'+d.sur2+' → note <b>'+(Math.round((r.top/(d.best*5)*d.sur1+r.q)*10)/10).toString().replace('.',',')+'/'+(d.sur1+d.sur2)+'</b></div></'+'div>';});
+    return h;}
+  // cibles
+  return '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem;"><tr style="text-align:left;"><th>Élève</th><th>Record</th><th>Cible</th><th>Binôme</th></tr>'
+   +d.eleves.map((e,i)=>{const auto=cibCibleAuto(d,e);return '<tr style="border-top:1px solid #334155;vertical-align:top;"><td style="padding:5px 2px;">'+esc(e.n)+'</td>'
+     +'<td><input '+cibIn+' type="number" step="0.01" value="'+(e.rec==null?'':e.rec)+'" style="width:70px" onchange="cibSetRec('+i+',this.value)"></td>'
+     +'<td><input '+cibIn+' type="number" step="0.01" value="'+(e.cible==null?'':e.cible)+'" style="width:70px" onchange="cibSetCible('+i+',this.value,\'manuel\')">'+(e.cible!=null&&auto!=null&&e.cible!==auto?'<br><small class="cc-dim">auto '+cibFmt(auto)+'</small>':'')+'<br><button type="button" onclick="cibSetCible('+i+','+((e.cible||0)+0.5)+',\'+0,5\')" style="padding:2px 6px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">+0,5</button>'+(e.hist.length?' <small class="cc-dim">'+e.hist.length+' réajust.</small>':'')+'</td>'
+     +'<td><select '+cibIn+' onchange="cibUpd(x=>x.eleves['+i+'].bin=this.value)"><option value="">—</option>'+d.eleves.filter(x=>x.n!==e.n).map(x=>'<option'+(x.n===e.bin?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select></td></tr>';}).join('')+'</table>'
+   +'<p class="cc-dim" style="font-size:.78rem;">Record : meilleur des 6 essais (longueur). Cible auto = record × '+d.a+' + '+d.b+' '+esc(d.unite)+'. Réajuste à la hausse (+0,5) si l\'élève atteint sa cible tôt avec un 2e bond encore réduit.</p>'
+   +'<button type="button" onclick="cibImport()" style="padding:8px;border-radius:8px;border:0;background:#334155;color:#fff;">↻ Resynchroniser avec la liste de la classe</button>';}
+function cibSetRec(i,v){cibUpd(d=>{const e=d.eleves[i];e.rec=cibNum(v);const a=cibCibleAuto(d,e);if(a!=null&&(e.cible==null||!e.hist.length)){e.cible=a;}});cibOpen();}
+function cibSetCible(i,v,why){cibUpd(d=>{const e=d.eleves[i];const n=cibNum(v);if(n==null||n===e.cible)return;if(e.cible!=null)e.hist.push({t:Date.now(),de:e.cible,a:n,why:why});e.cible=n;});cibOpen();}
+function cibImport(){cibUpd(d=>{const l=gdEleves(d.classeId);l.forEach(x=>{if(!d.eleves.find(e=>e.n===x.n))d.eleves.push({n:x.n,rec:null,cible:null,hist:[],bin:''});});});cibOpen();}
+function cibNewSeance(){const t=new Date().toISOString().slice(0,10);cibUpd(d=>{if(!d.seances.find(x=>x.date===t))d.seances.push({date:t,essais:{}});});CIB.sd=t;cibOpen();}
+function cibAnnMark(n){for(let k=1;k<=5;k++){const b=E('ca-'+n+'-'+k);if(b)b.style.background=(CIB.a&&CIB.a[n]===k)?'#1d4ed8':'#1e293b';}}
+function cibAddEssai(n){const ann=CIB.a&&CIB.a[n];const dist=cibNum((E('cd-'+n)||{}).value);if(!ann||dist==null)return alert('Choisis une annonce (1 à 5) et saisis la distance.');
+  const t=new Date().toISOString().slice(0,10);cibUpd(d=>{let S=d.seances.find(x=>x.date===(CIB.sd||t));if(!S){S={date:t,essais:{}};d.seances.push(S);}(S.essais[n]=S.essais[n]||[]).push({ann:ann,dist:dist});});if(CIB.a)delete CIB.a[n];cibOpen();}
+function cibDelEssai(n,i){if(!confirm('Supprimer cet essai ?'))return;const t=new Date().toISOString().slice(0,10);cibUpd(d=>{const S=d.seances.find(x=>x.date===(CIB.sd||t));if(S&&S.essais[n])S.essais[n].splice(i,1);});cibOpen();}
+window.openCibles=cibOpen;
+(function(){try{const b=[...document.querySelectorAll('button')].find(x=>/exportGribouillisData/.test(x.getAttribute('onclick')||''));
+  if(b&&!document.getElementById('cib-btn')){const n=document.createElement('button');n.id='cib-btn';n.className='btn-xs';n.style.cssText='background:#7c3aed;color:#fff;';n.textContent='🎯 Cibles & jeu à l\'annonce';n.onclick=()=>cibOpen();b.parentNode.insertBefore(n,b);}}catch(e){}})();
 </script>
 </body>
 </html>
